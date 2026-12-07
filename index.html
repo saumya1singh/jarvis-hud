@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // Holographic Gesture Interface</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='26' fill='none' stroke='%2300e5ff' stroke-width='5'/><circle cx='32' cy='32' r='10' fill='%2300e5ff'/></svg>" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <canvas id="fx"></canvas>
+  <div id="celebrate"><div class="cel-glyph" id="celGlyph"></div><div class="cel-text" id="celText"></div><div class="cel-sub" id="celSub"></div></div>
+  <video id="webcam" playsinline muted autoplay></video>
+
+  <!-- HUD overlay -->
+  <div id="hud" class="hidden">
+    <div class="frame-corner tl"></div><div class="frame-corner tr"></div>
+    <div class="frame-corner bl"></div><div class="frame-corner br"></div>
+    <div class="scan-sweep"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><span></span></div>
+        <div>
+          <div class="brand-title">J.A.R.V.I.S.</div>
+          <div class="brand-sub">HOLOGRAPHIC GESTURE INTERFACE · MK-VII</div>
+        </div>
+      </div>
+      <div class="top-center">
+        <div class="hologram-name" id="holoName">ARC CORE</div>
+        <div class="hologram-desc" id="holoDesc">Palladium-free reactor lattice</div>
+      </div>
+      <div class="top-stats">
+        <div><label>TIME</label><b id="clock">--:--:--</b></div>
+        <div><label>FPS</label><b id="fps">--</b></div>
+        <div><label>TRACKER</label><b id="trackerName">BOOTING</b></div>
+        <div><label>HANDS</label><b id="handCount">0</b></div>
+      </div>
+    </header>
+
+    <aside class="panel left-panel">
+      <div class="panel-title"><i></i>GESTURE PROTOCOLS</div>
+      <ul class="gesture-list" id="gestureList">
+        <li data-g="pinch"><span class="g-icon">🤏</span><div><b>PINCH + DRAG</b><small>Rotate hologram</small></div></li>
+        <li data-g="zoom"><span class="g-icon">🤏🤏</span><div><b>TWO-HAND PINCH</b><small>Zoom · twist to roll</small></div></li>
+        <li data-g="open"><span class="g-icon">🖐️</span><div><b>OPEN PALM</b><small>Repel particle field</small></div></li>
+        <li data-g="fist"><span class="g-icon">✊</span><div><b>FIST</b><small>Gravity well · pull particles</small></div></li>
+        <li data-g="point"><span class="g-icon">☝️</span><div><b>POINT + HOLD</b><small>Press interface buttons</small></div></li>
+        <li data-g="peace"><span class="g-icon">✌️</span><div><b>PEACE SIGN</b><small>Next hologram</small></div></li>
+        <li data-g="heart" class="special"><span class="g-icon">🫶</span><div><b>HAND HEART</b><small>Both hands · love burst</small></div></li>
+        <li data-g="thumbsup" class="special"><span class="g-icon">👍</span><div><b>THUMBS UP</b><small>Celebration</small></div></li>
+        <li data-g="draw"><span class="g-icon">✍️</span><div><b>AIR DRAW</b><small>Point to draw · palm erases</small></div></li>
+      </ul>
+      <div class="panel-title small"><i></i>SYSTEM LOG</div>
+      <div class="log" id="log"></div>
+    </aside>
+
+    <aside class="panel right-panel">
+      <div class="panel-title"><i></i>HOLOGRAM ARCHIVE</div>
+      <div class="holo-buttons" id="holoButtons"></div>
+      <div class="panel-title small"><i></i>CONTROLS</div>
+      <div class="ctrl-buttons">
+        <button class="hud-btn" data-action="reset"><span>RESET VIEW</span></button>
+        <button class="hud-btn" data-action="burst"><span>PARTICLE BURST</span></button>
+        <button class="hud-btn" data-action="spin"><span>AUTO-SPIN</span></button>
+        <button class="hud-btn" data-action="camera"><span>CAMERA FEED</span></button>
+        <button class="hud-btn" data-action="sound"><span>AUDIO</span></button>
+        <button class="hud-btn" data-action="draw"><span>AIR DRAW</span></button>
+        <button class="hud-btn" data-action="clear"><span>CLEAR INK</span></button>
+      </div>
+    </aside>
+
+    <footer class="bottombar">
+      <div class="telemetry">
+        <div class="tele-block"><label>SCALE</label><b id="teleScale">1.00×</b><div class="bar"><i id="barScale"></i></div></div>
+        <div class="tele-block"><label>ROTATION</label><b id="teleRot">0° / 0°</b><div class="bar"><i id="barRot"></i></div></div>
+        <div class="tele-block"><label>PARTICLE ENERGY</label><b id="teleEnergy">0%</b><div class="bar"><i id="barEnergy"></i></div></div>
+        <div class="tele-block"><label>ACTIVE GESTURE</label><b id="teleGesture">STANDBY</b></div>
+      </div>
+      <canvas id="waveform" width="420" height="56"></canvas>
+    </footer>
+
+    <div class="pip" id="pip">
+      <canvas id="pipCanvas" width="320" height="240"></canvas>
+      <div class="pip-label">OPTICAL SENSOR · LIVE</div>
+    </div>
+
+    <div id="toasts"></div>
+  </div>
+
+  <!-- Hand reticles -->
+  <div id="reticles"></div>
+
+  <!-- Boot / permission screen -->
+  <div id="boot">
+    <div class="boot-reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core"></div></div>
+    <div class="boot-title">J.A.R.V.I.S.</div>
+    <div class="boot-sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+    <div class="boot-log" id="bootLog"></div>
+    <div class="boot-progress"><i id="bootBar"></i></div>
+    <div class="boot-actions hidden" id="bootActions">
+      <p id="bootMsg"></p>
+      <button class="hud-btn big" id="btnRetry"><span>RETRY CAMERA</span></button>
+      <button class="hud-btn big" id="btnSim"><span>MOUSE SIMULATION MODE</span></button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
